@@ -1,9 +1,24 @@
 #!/usr/bin/env sh
 
 # Run this script to deploy the app to Github Pages.
+#
+# Usage: bin/deploy [--skip-images]
+#   --skip-images  Don't upload images to the server.
 
 # Exit if any subcommand fails.
 set -e
+
+usage="Usage: bin/deploy [--skip-images]"
+skipImages=false
+
+for arg in "$@"
+do
+  case "$arg" in
+    --skip-images) skipImages=true ;;
+    -h|--help) echo "$usage"; exit 0 ;;
+    *) echo "Unknown argument: $arg" >&2; echo "$usage" >&2; exit 1 ;;
+  esac
+done
 
 echo "Started deploying"
 
@@ -11,8 +26,13 @@ echo "Started deploying"
 
 # grunt images
 
-echo "Pushing images to server"
-scripts/manage_images.sh upload
+if [ "$skipImages" = true ]
+then
+  echo "Skipping image upload"
+else
+  echo "Pushing images to server"
+  scripts/manage_images.sh upload
+fi
 # grunt upload
 
 # rsync images/_generated/* tycho:~/www/assets/img/ -vPr
